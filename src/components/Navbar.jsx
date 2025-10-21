@@ -33,7 +33,7 @@ export default function Navbar(){
             <div className="row" style={{alignItems:'center'}}>
               <div style={{textAlign:'right'}}>
                 
-                <strong style={{color : "white"}}>{user.name}</strong>
+                <strong style={{color:'#e5e7eb'}}>{user.name}</strong>
               </div>
               
               <button className="btn" onClick={()=>logout()}>خروج</button>

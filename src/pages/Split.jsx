@@ -36,13 +36,11 @@ export default function Split() {
   useEffect(() => {
     (async () => {
       try {
-        // ✅ حالا از /users استفاده می‌کنیم تا همه کاربران DynamoDB را بگیریم
         const [usersList, allExpenses] = await Promise.all([
           api.get("/users"),
           api.get("/expenses"),
         ]);
 
-        // حذف کاربران تکراری
         const normalizedUsers = (usersList || []).map((u) => ({
           userId: (u.userId || "").toLowerCase(),
           name: u.name?.trim(),
@@ -64,7 +62,7 @@ export default function Split() {
   }, []);
 
   // -----------------------------
-  // افزودن هزینه جدید توسط کاربر فعلی
+  // افزودن هزینه جدید
   // -----------------------------
   async function addExpense() {
     if (!user || !amount) return;
@@ -81,7 +79,6 @@ export default function Split() {
       createdAt: new Date().toISOString(),
     };
 
-    // اضافه کردن موقت برای نمایش فوری
     setExpenses((x) => [tempExpense, ...x]);
     setAmount("");
     setNote("");
@@ -96,11 +93,11 @@ export default function Split() {
   }
 
   // -----------------------------
-  // نمایش صفحه
+  // نمایش
   // -----------------------------
   return (
     <div className="grid" style={{ gap: 16 }}>
-      {/* لیست هزینه‌ها برای هر کاربر */}
+      {/* وضعیت خرج‌ها */}
       <div className="card">
         <h2>وضعیت خرج‌ها</h2>
         {users.map((u) => {
@@ -118,13 +115,18 @@ export default function Split() {
                 borderRadius: 8,
                 padding: 12,
                 marginBottom: 8,
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: "flex-start"
+                
               }}
             >
               <strong style={{ color: "white", fontSize: "1.1em" }}>
                 {u.name}
               </strong>
 
-              {userExpenses.length ? (
+              {/* فقط وقتی خرج وجود داره لیست رو نشون بده */}
+              {userExpenses.length > 0 && (
                 <ul style={{ margin: "8px 0", paddingLeft: 18 }}>
                   {userExpenses.map((e) => (
                     <li key={e.expenseId}>
@@ -132,8 +134,6 @@ export default function Split() {
                     </li>
                   ))}
                 </ul>
-              ) : (
-                <p style={{ color: "#aaa" }}>هیچ هزینه‌ای ثبت نشده</p>
               )}
 
               <p style={{ marginTop: 6 }}>
@@ -144,7 +144,7 @@ export default function Split() {
         })}
       </div>
 
-      {/* افزودن هزینه جدید */}
+      {/* افزودن هزینه */}
       <div className="card">
         <h3>افزودن هزینه من</h3>
         <p>کاربر فعلی: {user?.name || "-"}</p>
@@ -174,7 +174,7 @@ export default function Split() {
         </div>
       </div>
 
-      {/* خلاصه کل */}
+      {/* خلاصه کلی */}
       <div className="card">
         <h3>خلاصه کلی</h3>
         <p>
